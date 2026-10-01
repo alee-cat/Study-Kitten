@@ -17,7 +17,11 @@ const assignments = () => mongoDB().collection("assignments", {
         required: [ "userId", ""]
     }
 });
+
+const courses = () => mongoDB().collection("courses");
+
+const tasks = () => mongoDB().collection("tasks");
 //study tasks/goals collection
 //course collection
 
-export { users, assignments, createIndexes };
+export { users, assignments, courses, tasks, createIndexes };
