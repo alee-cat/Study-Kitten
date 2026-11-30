@@ -1,0 +1,42 @@
+#render.yaml
+
+services:
+  - type: web
+    name: studykitten-staging
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/lailarw04/studykitten-server:a0fc743939986b765b1c6c876fe0fd67a8123ab6
+      creds:
+        fromRegistryCreds:
+          name: ghcrSK-read-packages
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: NODE_ENV
+        value: staging
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+
+  - type: web
+    name: studykitten-production
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/lailarw04/studykitten-server:a0fc743939986b765b1c6c876fe0fd67a8123ab6
+      creds:
+        fromRegistryCreds:
+          name: ghcrSK-read-packages
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
