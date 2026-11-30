@@ -1,4 +1,3 @@
-//server/src/routes/studyTask.routes.js
 import { Router } from "express";
 import { TaskService } from "../services/task.service.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
@@ -17,7 +16,9 @@ router.get("/study-tasks", requireAuth, async (req, res) => {
 router.get("/study-tasks/:id", requireAuth, async (req, res) => {
     try {
         const task = await TaskService.getById(req.params.id, req.user.id);
+
         if (!task) return notFound(res);
+
         res.json(task);
     } catch (err) {
         sendError(res, err);
@@ -26,11 +27,15 @@ router.get("/study-tasks/:id", requireAuth, async (req, res) => {
 
 router.post("/study-tasks", requireAuth, async (req, res) => {
     try {
-        const { title, courseId, description } = req.body;
+        const { milestoneId, title, description } = req.body;
+
         const task = await TaskService.create({
             userId: req.user.id,
-            title, courseId, description,
+            milestoneId,
+            title,
+            description,
         });
+
         res.status(201).json(task);
     } catch (err) {
         sendError(res, err);
@@ -39,8 +44,14 @@ router.post("/study-tasks", requireAuth, async (req, res) => {
 
 router.patch("/study-tasks/:id", requireAuth, async (req, res) => {
     try {
-        const updated = await TaskService.update(req.params.id, req.user.id, req.body);
+        const updated = await TaskService.update(
+            req.params.id,
+            req.user.id,
+            req.body
+        );
+
         if (!updated) return notFound(res);
+
         res.json(updated);
     } catch (err) {
         sendError(res, err);
@@ -49,8 +60,13 @@ router.patch("/study-tasks/:id", requireAuth, async (req, res) => {
 
 router.delete("/study-tasks/:id", requireAuth, async (req, res) => {
     try {
-        const ok = await TaskService.delete(req.params.id, req.user.id);
+        const ok = await TaskService.delete(
+            req.params.id,
+            req.user.id
+        );
+
         if (!ok) return notFound(res);
+
         res.status(204).end();
     } catch (err) {
         sendError(res, err);

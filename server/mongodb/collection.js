@@ -14,14 +14,24 @@ async function createIndexes() {
 const assignments = () => mongoDB().collection("assignments", {
     $jsonSchema: {
         bsonType: "object",
-        required: [ "userId", ""]
+        required: [ "userId", "title", "assignmentType", "courseId", "dueDate" ]
     }
 });
 
 const courses = () => mongoDB().collection("courses");
 
-const tasks = () => mongoDB().collection("tasks");
-//study tasks/goals collection
-//course collection
+const studyPlans = () => mongoDB().collection("studyPlans");
 
-export { users, assignments, courses, tasks, createIndexes };
+const milestones = () => mongoDB().collection("milestones");
+
+const tasks = () => mongoDB().collection("tasks");
+
+export { 
+    users, 
+    assignments, 
+    courses, 
+    studyPlans, 
+    milestones, 
+    tasks, 
+    createIndexes 
+};

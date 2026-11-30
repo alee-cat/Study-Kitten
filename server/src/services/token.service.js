@@ -27,7 +27,21 @@ export const TokenService = {
     verifyAccessToken(token) {
         return jwt.verify(token, ACCESS_TOKEN_SECRET);
     },
+
     verifyRefreshToken(token) {
         return jwt.verify(token, REFRESH_TOKEN_SECRET);
+    },
+
+    createAccessToken(payload) {
+        return jwt.sign(
+            {
+                sub: payload.sub,
+                email: payload.email,
+            },
+            ACCESS_TOKEN_SECRET,
+            {
+                expiresIn: ACCESS_TOKEN_TTL,
+            }
+        );
     },
 };

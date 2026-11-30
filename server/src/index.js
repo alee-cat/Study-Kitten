@@ -7,6 +7,8 @@ import authRoutes from "./routes/auth.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
 import courseRoutes from "./routes/course.routes.js";
 import taskRoutes from "./routes/task.routes.js";
+import studyPlanRoutes from "./routes/studyPlan.routes.js";
+import milestoneRoutes from "./routes/milestone.routes.js";
 import { connectDB } from "./db/client.js";
 import { createIndexes } from "../mongodb/collection.js";
 
@@ -19,6 +21,8 @@ app.use("/api", authRoutes);
 app.use("/api", assignmentRoutes);
 app.use("/api", courseRoutes);
 app.use("/api", taskRoutes);
+app.use("/api", studyPlanRoutes);
+app.use("/api", milestoneRoutes);
 
 app.use((err, req, res, next) => {
     console.error(err);
