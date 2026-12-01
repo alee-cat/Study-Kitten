@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKitten } from '@/context/KittenContext';
 
 const INITIAL_TIME = 25 * 60;
 
 export default function TimerScreen() {
+  const { kitten, reactTo } = useKitten();
   const [seconds, setSeconds] = useState(INITIAL_TIME);
   const [running, setRunning] = useState(false);
 
@@ -12,18 +14,18 @@ export default function TimerScreen() {
     if (!running) return;
 
     const interval = setInterval(() => {
-      setSeconds((current) => {
-        if (current <= 1) {
-          setRunning(false);
-          return 0;
-        }
-
-        return current - 1;
-      });
+      setSeconds((current) => Math.max(current - 1, 0));
     }, 1000);
 
     return () => clearInterval(interval);
   }, [running]);
+
+  useEffect(() => {
+    if (seconds === 0 && running) {
+      setRunning(false);
+      reactTo('sessionCompleted');
+    }
+  }, [seconds, running, reactTo]);
 
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
@@ -32,9 +34,22 @@ export default function TimerScreen() {
     remainingSeconds
   ).padStart(2, '0')}`;
 
+  const toggleTimer = () => {
+    if (seconds === 0) return;
+
+    if (running) {
+      setRunning(false);
+      reactTo('timerPaused');
+    } else {
+      setRunning(true);
+      reactTo('timerStarted');
+    }
+  };
+
   const resetTimer = () => {
     setRunning(false);
     setSeconds(INITIAL_TIME);
+    reactTo('idle');
   };
 
   return (
@@ -56,7 +71,7 @@ export default function TimerScreen() {
           <View style={styles.buttonRow}>
             <Pressable
               style={styles.primaryButton}
-              onPress={() => setRunning(!running)}
+              onPress={toggleTimer}
             >
               <Text style={styles.primaryButtonText}>
                 {running ? 'Pause' : 'Start'}
@@ -72,6 +87,11 @@ export default function TimerScreen() {
               </Text>
             </Pressable>
           </View>
+        </View>
+
+        <View style={styles.kittenSection}>
+          <Text style={styles.kitten}>{kitten.emoji}</Text>
+          <Text>{kitten.message}</Text>
         </View>
       </View>
     </SafeAreaView>
@@ -154,5 +174,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#555',
+  },
+
+  kittenSection: {
+    alignItems: 'center',
+    marginTop: 25,
+  },
+
+  kitten: {
+    fontSize: 80,
+    marginBottom: 10,
   },
 });

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiRequest } from '@/lib/api';
+import { useKitten } from '@/context/KittenContext';
 
 type StudyTask = {
   id: string;
@@ -20,6 +21,8 @@ type StudyTask = {
 };
 
 export default function MilestoneDetailsScreen() {
+  const { kitten, reactTo } = useKitten();
+
   const {
     milestoneId,
     milestoneTitle,
@@ -159,6 +162,10 @@ export default function MilestoneDetailsScreen() {
           completed: newCompleted,
         }),
       });
+
+      if (newCompleted) {
+        reactTo('taskCompleted');
+      }
     } catch (error) {
       console.log('TOGGLE TASK ERROR:', error);
       await loadTasks();
@@ -376,6 +383,10 @@ export default function MilestoneDetailsScreen() {
             ))}
           </View>
         )}
+        <View style={styles.kittenSection}>
+          <Text style={styles.kitten}>{kitten.emoji}</Text>
+          <Text>{kitten.message}</Text>
+        </View>
       </ScrollView>
 
       <Modal
@@ -614,6 +625,16 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 24,
     backgroundColor: '#FFF7FC',
+  },
+
+  kittenSection: {
+    alignItems: 'center',
+    marginTop: 25,
+  },
+
+  kitten: {
+    fontSize: 80,
+    marginBottom: 10,
   },
 
   scrollContent: {

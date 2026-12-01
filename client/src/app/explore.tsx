@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiRequest } from '@/lib/api';
+import { useKitten } from '@/context/KittenContext';
 
 type Course = {
   id: string;
@@ -11,6 +12,7 @@ type Course = {
 };
 
 export default function CoursesScreen() {
+  const { kitten, reactTo } = useKitten();
   const [courses, setCourses] = useState<Course[]>([]);
   const [showAddCourse, setShowAddCourse] = useState(false);
   const [newCourseCode, setNewCourseCode] = useState('');
@@ -109,6 +111,8 @@ export default function CoursesScreen() {
             name: created.professor || '',
           },
         ]);
+
+        reactTo('courseAdded');
       }
 
       exitCourseForm();
@@ -222,6 +226,13 @@ export default function CoursesScreen() {
             <Text>{course.name}</Text>
           </Pressable>
         ))}
+
+        <View style={styles.kittenSection}>
+          <Text style={styles.kitten}>{kitten.emoji}</Text>
+          <Text style={styles.kittenMessage}>
+            {kitten.message}
+          </Text>
+        </View>
       </ScrollView>
 
       <Modal
@@ -507,6 +518,23 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 4,
+  },
+
+  kittenSection: {
+    alignItems: 'center',
+    marginTop: 25,
+    marginBottom: 15,
+  },
+
+  kitten: {
+    fontSize: 80,
+    marginBottom: 10,
+  },
+
+  kittenMessage: {
+    fontSize: 16,
+    fontWeight: '600',
+    textAlign: 'center',
   },
 
   scrollContent: {

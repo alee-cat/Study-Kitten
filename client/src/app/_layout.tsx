@@ -6,6 +6,7 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { KittenProvider } from '@/context/KittenContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -53,10 +54,12 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <AnimatedSplashOverlay />
-        <AppContent />
-      </ThemeProvider>
+      <KittenProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <AnimatedSplashOverlay />
+          <AppContent />
+        </ThemeProvider>
+      </KittenProvider>
     </AuthProvider>
   );
 }

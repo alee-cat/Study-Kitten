@@ -3,6 +3,8 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiRequest } from '@/lib/api';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useKitten } from '@/context/KittenContext';
 
 type Course = {
   id: string;
@@ -17,9 +19,11 @@ type Assignment = {
   course: string;
   courseId: string | null;
   dueDate: string;
+  completionStatus: string;
 };
 
 export default function HomeScreen() {
+  const { kitten, reactTo } = useKitten();
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
 
@@ -33,6 +37,7 @@ export default function HomeScreen() {
     course: assignment.course?.title || '',
     courseId: assignment.courseId || null,
     dueDate: assignment.dueDate || '',
+    completionStatus: assignment.completionStatus || 'not_started',
   });
 
   const formatDisplayDate = (dateString: string) => {
@@ -53,7 +58,30 @@ export default function HomeScreen() {
     try {
       const result = await apiRequest('/assignments');
       console.log('ASSIGNMENTS FROM DATABASE:', result);
-      setAssignments(result.map(formatAssignment));
+
+      const loadedAssignments = result.map(formatAssignment);
+      setAssignments(loadedAssignments);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const hasOverdue = loadedAssignments.some(
+        (assignment: Assignment) => {
+          if (!assignment.dueDate) return false;
+
+          const dueDate = new Date(assignment.dueDate);
+          dueDate.setHours(0, 0, 0, 0);
+
+          return (
+            dueDate.getTime() < today.getTime() &&
+            assignment.completionStatus !== 'completed'
+          );
+        }
+      );
+
+      if (hasOverdue) {
+        reactTo('overdue');
+      }
     } catch (error) {
       console.log('LOAD ASSIGNMENTS ERROR:', error);
     }
@@ -80,7 +108,7 @@ export default function HomeScreen() {
     useCallback(() => {
       loadAssignments();
       loadCourses();
-    }, [])
+    }, [reactTo])
   );
 
   const groupedAssignments = courses
@@ -97,106 +125,111 @@ export default function HomeScreen() {
     .filter((group) => group.items.length > 0);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        <View>
-          <Text style={styles.title}>Study Kitten 🐱</Text>
-          <Text style={styles.subtitle}>Let&apos;s get some work done!</Text>
-        </View>
+    <LinearGradient
+      colors={['#FBE0E9', '#FFF8F5', '#E5DDF7']}
+      style={{ flex: 1 }}
+    >
+      <SafeAreaView style={styles.container}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          <View>
+            <Text style={styles.title}>Study Kitten 🐱</Text>
+            <Text style={styles.subtitle}>Let&apos;s get some work done!</Text>
+          </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Assignments & Tests</Text>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Assignments & Tests</Text>
 
-          <Pressable
-            style={styles.addButton}
-            onPress={() => router.push('/assignments')}
-          >
-            <Text style={styles.addButtonText}>
-              + Add Assignment or Test
-            </Text>
-          </Pressable>
-
-          {groupedAssignments.map((group) => (
-            <View style={styles.courseContainer} key={group.course.id}>
-              <Text style={styles.courseContainerTitle}>
-                {group.course.code}
+            <Pressable
+              style={styles.addButton}
+              onPress={() => router.push('/assignments')}
+            >
+              <Text style={styles.addButtonText}>
+                + Add Assignment or Test
               </Text>
+            </Pressable>
 
-              <Text style={styles.courseContainerName}>
-                {group.course.name}
-              </Text>
+            {groupedAssignments.map((group) => (
+              <View style={styles.courseContainer} key={group.course.id}>
+                <Text style={styles.courseContainerTitle}>
+                  {group.course.code}
+                </Text>
 
-              {group.items.some(
-                (item) => item.assignmentType === 'assignment'
-              ) && (
-                <View style={styles.assignmentGroup}>
-                  <Text style={styles.assignmentGroupTitle}>
-                    Assignments
-                  </Text>
+                <Text style={styles.courseContainerName}>
+                  {group.course.name}
+                </Text>
 
-                  {group.items
-                    .filter(
-                      (item) => item.assignmentType === 'assignment'
-                    )
-                    .map((item) => (
-                      <View
-                        style={styles.assignmentCard}
-                        key={item.id}
-                      >
-                        <Text style={styles.assignmentTitle}>
-                          {item.title}
-                        </Text>
+                {group.items.some(
+                  (item) => item.assignmentType === 'assignment'
+                ) && (
+                  <View style={styles.assignmentGroup}>
+                    <Text style={styles.assignmentGroupTitle}>
+                      Assignments
+                    </Text>
 
-                        <Text style={styles.assignmentDueDate}>
-                          Due: {formatDisplayDate(item.dueDate)}
-                        </Text>
-                      </View>
-                    ))}
-                </View>
-              )}
+                    {group.items
+                      .filter(
+                        (item) => item.assignmentType === 'assignment'
+                      )
+                      .map((item) => (
+                        <View
+                          style={styles.assignmentCard}
+                          key={item.id}
+                        >
+                          <Text style={styles.assignmentTitle}>
+                            {item.title}
+                          </Text>
 
-              {group.items.some(
-                (item) => item.assignmentType === 'test'
-              ) && (
-                <View style={styles.assignmentGroup}>
-                  <Text style={styles.assignmentGroupTitle}>
-                    Tests
-                  </Text>
+                          <Text style={styles.assignmentDueDate}>
+                            Due: {formatDisplayDate(item.dueDate)}
+                          </Text>
+                        </View>
+                      ))}
+                  </View>
+                )}
 
-                  {group.items
-                    .filter(
-                      (item) => item.assignmentType === 'test'
-                    )
-                    .map((item) => (
-                      <View
-                        style={styles.assignmentCard}
-                        key={item.id}
-                      >
-                        <Text style={styles.assignmentTitle}>
-                          {item.title}
-                        </Text>
+                {group.items.some(
+                  (item) => item.assignmentType === 'test'
+                ) && (
+                  <View style={styles.assignmentGroup}>
+                    <Text style={styles.assignmentGroupTitle}>
+                      Tests
+                    </Text>
 
-                        <Text style={styles.assignmentDueDate}>
-                          Due: {formatDisplayDate(item.dueDate)}
-                        </Text>
-                      </View>
-                    ))}
-                </View>
-              )}
-            </View>
-          ))}
-        </View>
+                    {group.items
+                      .filter(
+                        (item) => item.assignmentType === 'test'
+                      )
+                      .map((item) => (
+                        <View
+                          style={styles.assignmentCard}
+                          key={item.id}
+                        >
+                          <Text style={styles.assignmentTitle}>
+                            {item.title}
+                          </Text>
 
-        <View style={styles.kittenSection}>
-          <Text style={styles.kitten}>🐱</Text>
+                          <Text style={styles.assignmentDueDate}>
+                            Due: {formatDisplayDate(item.dueDate)}
+                          </Text>
+                        </View>
+                      ))}
+                  </View>
+                )}
+              </View>
+            ))}
+          </View>
 
-          <Text>Your study kitten is ready to study!</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+          <View style={styles.kittenSection}>
+            <Text style={styles.kitten}>{kitten.emoji}</Text>
+
+            <Text>{kitten.message}</Text>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
@@ -204,7 +237,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 24,
-    backgroundColor: '#FFF7FC',
+    backgroundColor: 'transparent',
   },
 
   title: {

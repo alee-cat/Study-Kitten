@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { apiRequest } from '@/lib/api';
+import { useKitten } from '@/context/KittenContext';
 
 type Course = {
   id: string;
@@ -13,6 +14,8 @@ type Course = {
 };
 
 export default function AssignmentsScreen() {
+  const { reactTo } = useKitten();
+
   const {
     courseId: passedCourseId,
     courseCode,
@@ -145,6 +148,9 @@ export default function AssignmentsScreen() {
           priority: 'medium',
         }),
       });
+
+      reactTo('assignmentAdded');
+      console.log('KITTEN REACTION: assignmentAdded');
 
       returnToCourse();
     } catch (error) {
