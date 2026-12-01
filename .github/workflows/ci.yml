@@ -19,10 +19,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
-      - name: Lint server
+      - name: Lint server and record counts
         working-directory: server
         run: |
-          npm ci
+          npx eslint . -f json -o eslint-report.json || true
+          ERRORS=$(jq '[.[].errorCount] | add // 0' eslint-report.json)
+          WARNINGS=$(jq '[.[].warningCount] | add // 0' eslint-report.json)
+          echo "### ESLint (server)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Errors: $ERRORS, Warnings: $WARNINGS" >> "$GITHUB_STEP_SUMMARY"
           npm run lint
           
   dependency-audit:
@@ -71,7 +75,16 @@ jobs:
         working-directory: server
         run: |
           mkdir -p coverage
-          npm run test:coverage
+          npm run test:coverage 2>&1 | tee coverage/coverage.txt
+      - name: Record coverage in the job summary
+        if: always()
+        working-directory: server
+        run: |
+          LINE=$(grep -i "all files" coverage/coverage.txt | tail -1 || true)
+          echo "### Coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "${LINE:-no coverage line found}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v6
