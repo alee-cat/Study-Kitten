@@ -6,7 +6,7 @@ services:
     runtime: image
     plan: free
     image:
-      url: ghcr.io/alee-cat/studykitten-server:a0fc743939986b765b1c6c876fe0fd67a8123ab6
+      url: ghcr.io/alee-cat/studykitten-server:01987eb0091f5415b41794a16844c3bcfe814405
       creds:
         fromRegistryCreds:
           name: ghcrSK-read-packages
@@ -26,7 +26,7 @@ services:
     runtime: image
     plan: free
     image:
-      url: ghcr.io/alee-cat/studykitten-server:a0fc743939986b765b1c6c876fe0fd67a8123ab6
+      url: ghcr.io/alee-cat/studykitten-server:01987eb0091f5415b41794a16844c3bcfe814405
       creds:
         fromRegistryCreds:
           name: ghcrSK-read-packages
