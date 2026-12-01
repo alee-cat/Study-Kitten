@@ -1,0 +1,22 @@
+#.github/workflows/uptime-check.yml
+
+name: Uptime Check
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the health endpoints
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          curl -fsS --max-time 120 --retry 2 --retry-delay 10 "$STAGING_URL/api/health/ready"
+          curl -fsS --max-time 120 --retry 2 --retry-delay 10 "$PRODUCTION_URL/api/health/ready"
