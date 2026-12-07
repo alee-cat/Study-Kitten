@@ -7,8 +7,13 @@ let db;
 
 async function connectDB() {
     await client.connect();
-    db = client.db("StudyKitten");
+    db = client.db(process.env.MONGODB_DB_NAME || "StudyKitten");
     console.log("Connected to DB");
+}
+
+async function closeDB() {
+    await client.close();
+    db = undefined;
 }
 
 function mongoDB() {
@@ -16,8 +21,4 @@ function mongoDB() {
     return db;
 }
 
-export async function closeDB() {
-    await client.close();
-}
-
-export { connectDB, mongoDB };
+export { connectDB, closeDB, mongoDB };

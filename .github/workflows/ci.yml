@@ -19,6 +19,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
       - name: Lint server and record counts
         working-directory: server
         run: |
@@ -75,6 +78,7 @@ jobs:
         working-directory: server
         run: |
           mkdir -p coverage
+          set -o pipefail
           npm run test:coverage 2>&1 | tee coverage/coverage.txt
       - name: Record coverage in the job summary
         if: always()

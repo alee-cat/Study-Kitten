@@ -1,4 +1,5 @@
 //server/src/utils/http.js
+
 const statusByCode = {
     //shared
     INVALID_ID: 400,
@@ -15,6 +16,9 @@ const statusByCode = {
     //courses and assignments and study tasks
     INVALID_COURSE: 400,
     INVALID_SORT: 400,
+    INVALID_ASSIGNMENT: 400,
+    INVALID_STUDY_PLAN: 400,
+    INVALID_MILESTONE: 400,
 };
 
 export function sendError(res, err) {
