@@ -1,10 +1,13 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
+import { apiRequest } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const { login } = useAuth();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -32,7 +35,31 @@ export default function LoginScreen() {
           secureTextEntry
         />
 
-        <Pressable style={styles.loginButton}>
+        <Pressable
+          style={styles.loginButton}
+          onPress={async () => {
+            console.log('LOGIN BUTTON PRESSED');
+
+            try {
+              const result = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                  email,
+                  password,
+                }),
+              });
+
+              await login(
+                result.accessToken,
+                result.refreshToken
+              );
+
+              console.log('LOGIN SUCCESS');
+            } catch (error) {
+              console.log('LOGIN ERROR:', error);
+            }
+          }}
+        >
           <Text style={styles.loginButtonText}>Log In</Text>
         </Pressable>
       </View>

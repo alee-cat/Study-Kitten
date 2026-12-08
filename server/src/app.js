@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import cors from "cors";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
@@ -9,6 +10,10 @@ import studyPlanRoutes from "./routes/studyPlan.routes.js";
 import milestoneRoutes from "./routes/milestone.routes.js";
 
 export const app = express();
+
+app.use(cors({
+    origin: process.env.CORS_ORIGIN || "http://localhost:8081"
+}));
 
 app.use(express.json());
 app.use("/api", healthRoutes);
