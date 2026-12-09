@@ -116,6 +116,10 @@ jobs:
       - name: Check TypeScript
         working-directory: client
         run: npx tsc --noEmit
+      - name: Run client tests
+        working-directory: client
+        run: npm test -- --ci --runInBand
+
       - name: Build client
         working-directory: client
         run: npx expo export --platform web

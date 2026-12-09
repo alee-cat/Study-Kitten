@@ -361,6 +361,7 @@ export default function MilestoneDetailsScreen() {
                     task.completed &&
                       styles.checkboxCompleted,
                   ]}
+                  testID={`task-checkbox-${task.id}`}
                   onPress={() => toggleTask(task)}
                 >
                   {task.completed ? (
