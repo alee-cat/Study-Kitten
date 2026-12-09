@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
@@ -62,6 +63,12 @@ export default function LoginScreen() {
         >
           <Text style={styles.loginButtonText}>Log In</Text>
         </Pressable>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.replace('/welcome')}
+        >
+          <Text style={styles.backButtonText}>Back</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -116,6 +123,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
+  backButton: {
+    alignItems: 'center',
+    marginTop: 15,
+  },
+  backButtonText: {
+    fontSize: 14,
+    color: '#777',
+  },
   loginButtonText: {
     fontSize: 16,
     fontWeight: 'bold',

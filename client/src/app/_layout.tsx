@@ -14,25 +14,30 @@ function AppContent() {
   const { loggedIn } = useAuth();
   const pathname = usePathname();
 
+  const isAuthScreen =
+    pathname === '/welcome' ||
+    pathname === '/login' ||
+    pathname === '/register';
+
   useEffect(() => {
-    if (!loggedIn && pathname !== '/login') {
-      router.replace('/login');
+    if (!loggedIn && !isAuthScreen) {
+      router.replace('/welcome');
     }
 
-    if (loggedIn && pathname === '/login') {
+    if (loggedIn && isAuthScreen) {
       router.replace('/explore');
     }
-  }, [loggedIn, pathname]);
+  }, [loggedIn, isAuthScreen]);
 
   if (!loggedIn) {
-    if (pathname === '/login') {
+    if (isAuthScreen) {
       return <Slot />;
     }
 
     return null;
   }
 
-  if (pathname === '/login') {
+  if (isAuthScreen) {
     return null;
   }
 
