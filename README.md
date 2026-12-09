@@ -75,6 +75,8 @@ using the computer's local network IP address instead of localhost.
 cd client
 npm run lint
 npx tsc --noEmit
+npm test -- --runInBand
+npm audit --audit-level=high
 npx expo export --platform web
 ```
 
@@ -92,6 +94,24 @@ npm run lint
 npm run test:coverage
 npm audit
 ```
+
+## Automated Testing Results
+
+- Backend: 106 tests passed across 20 test suites.
+- Frontend: 46 tests passed across 8 test suites.
+- Total: 152 tests passed.
+- Backend line coverage: 93.92%.
+- Backend branch coverage: 88.18%.
+- Backend function coverage: 94.12%.
+- Frontend TypeScript verification: Passed.
+- Frontend linting: 0 errors and 13 warnings.
+- Production web build: Passed.
+- All six applicable GitHub Actions checks passed.
+
+Frontend automated tests use Jest and React Native Testing Library.
+Backend tests use the Node.js test runner and Supertest.
+
+Frontend code coverage has not been measured.
 
 ## Application Verification
 
@@ -114,6 +134,9 @@ npm audit
 - [Defect Log](docs/quality/DEFECT-LOG.md)
 - [Threat Model](docs/security/THREAT-MODEL.md)
 - [Maintenance Plan](docs/quality/MAINTENANCE-PLAN.md)
+- [Development Workflow](docs/quality/DEVELOPMENT-WORKFLOW.md)
+- [OWASP Top 10 Review](docs/security/OWASP-REVIEW.md)
+- [Changelog](CHANGELOG.md)
 
 ## Test Environment Configuration
 
@@ -207,4 +230,7 @@ No pre-existing account is required for local testing.
 - Study companion customization and study streaks are not implemented.
 - Migration of data from earlier application schemas is not supported.
 - The frontend has 13 ESLint warnings and no lint errors.
-- Moderate frontend dependency vulnerabilities remain.
+- 22 moderate frontend dependency vulnerabilities remain.
+- Three moderate vulnerabilities are reported when development dependencies are excluded.
+- No high or critical frontend dependency vulnerabilities were identified.
+- Forced dependency upgrades were deferred to maintain Expo compatibility.

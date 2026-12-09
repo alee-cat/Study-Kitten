@@ -26,8 +26,13 @@
 
 - GitHub Actions runs automated quality checks.
 - Backend checks include linting, unit tests, integration tests, and coverage reporting.
+- Frontend checks include linting, TypeScript verification, automated tests, and production build verification.
+- Frontend automated tests use Jest and React Native Testing Library.
 - Dependency audits identify known security vulnerabilities.
 - Docker smoke tests verify that the containerized backend starts successfully.
+- Automated checks run on pull requests and pushes to main.
+- Failed CI checks prevent the backend container image from being published.
+- All applicable CI checks must pass before merging into main.
 
 
 ## Continuous Deployment

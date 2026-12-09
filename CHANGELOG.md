@@ -25,6 +25,8 @@
 - Automated uptime checks.
 - Maintenance plan and risk register.
 - Local setup instructions and environment configuration examples.
+- Frontend automated testing using Jest and React Native Testing Library.
+- 46 frontend tests across 8 test suites.
 
 #### Improved
 
@@ -33,6 +35,7 @@
 - Date picker compatibility across platforms.
 - Navigation and authentication flow.
 - Automated quality metrics and coverage reporting.
+- CI verification through frontend automated testing, linting, TypeScript verification, and production builds.
 - Dependency security and vulnerability management.
 - Project documentation.
 
@@ -42,6 +45,9 @@
 - Cross-origin resource sharing configuration.
 - Frontend lint errors.
 - Backend dependency vulnerabilities.
+- Critical MongoDB driver vulnerabilities through an update to version 7.10.0.
+- TypeScript configuration for frontend automated testing.
+- Study task completion test selector.
 - Integration and configuration conflicts.
 
 #### Changed

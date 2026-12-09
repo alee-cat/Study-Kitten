@@ -2,12 +2,14 @@
 
 ## Maintenance Schedule
 - Daily automated testing.
+- Automated frontend and backend testing on pull requests and pushes to main.
 - Weekly reviews of logs, alerts, storage, and database backups.
 - Monthly reviews of dependencies, security vulnerabilities, and API performance.
 
 ## Application
 - Continue to test and monitor registration and login
 - Test course and study tasks CRUD operations
+- Maintain frontend tests for authentication, API requests, course management, study tasks, timer functionality, and kitten reactions
 - Check uptime and error logs
 
 ## Database
@@ -17,6 +19,8 @@
 
 ## Security
 - Review alerts and vulnerable dependencies
+- Monitor the remaining 22 moderate frontend dependency vulnerabilities
+- Review compatible dependency updates without forcing incompatible Expo SDK changes
 - Review authentication and authorization 
 
 ## Performance Monitoring
@@ -45,3 +49,13 @@
 - Prioritize defects based on severity and impact
 - Implement and test repairs before merging into main
 - Verify functionality after deployment
+
+## Regression Testing
+
+- Maintain the existing 106 backend tests and 46 frontend tests
+- Run automated tests after significant application changes
+- Maintain a minimum backend line coverage of 80%
+- Review ESLint warnings and TypeScript errors
+- Verify production builds before deployment
+- Monitor GitHub Actions for failed checks
+- Add regression tests when defects are discovered and repaired
