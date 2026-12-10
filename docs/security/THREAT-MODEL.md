@@ -31,6 +31,7 @@
 ## Implemented Security Controls
 
 - Password hashing using bcrypt with a cost factor of 10
+- Password hashes excluded from registration and login responses
 - Minimum password length validation
 - Input type-checking
 - Generic INVALID_CREDENTIALS response
@@ -39,6 +40,7 @@
 - User ID filtering for database queries
 - Configurable CORS middleware
 - Environment variables for database credentials and JWT secrets
+- Required JWT secrets in staging and production
 - Dependency vulnerability auditing
 
 ## Remaining Security Risks
@@ -46,8 +48,8 @@
 - Login rate limiting has not been verified as implemented
 - Maximum input length restrictions require further verification
 - 22 moderate frontend dependency vulnerabilities remain, including 3 reported when development dependencies are excluded
-- Production CORS configuration requires verification
-- Cross-account access and resource ownership require further testing
+- Production CORS and JWT environment configuration require verification
+- Additional cross-account access and resource ownership testing is recommended
 
 ## Scope Changes
 
@@ -83,8 +85,10 @@
 
 - Backend dependency audit: 0 vulnerabilities
 - Backend tests: 106 passed, 0 failed
-- Line coverage: 93.92%
-- Branch coverage: 88.18%
+- Cross-account security tests: 16 passed
+- JWT secret configuration checks passed
+- Line coverage: 93.69%
+- Branch coverage: 87.92%
 - Function coverage: 94.12%
 
 - Frontend tests: 46 passed, 0 failed
