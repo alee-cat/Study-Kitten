@@ -22,5 +22,4 @@
 
 - 13 frontend ESLint warnings
 - 22 moderate frontend dependency vulnerabilities, including 3 reported when development dependencies are excluded
-- Final mobile regression testing
 - Production CORS verification

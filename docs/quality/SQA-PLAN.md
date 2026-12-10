@@ -63,3 +63,21 @@
 - GitHub Actions: All six applicable checks passed
 - Frontend tests passed locally and in GitHub Actions
 - Frontend code coverage has not been measured
+
+
+## Mobile Regression Testing
+
+Final mobile regression testing was completed on an iPhone 12 Pro Max using Expo Go.
+
+- Welcome screen, registration, and login: Passed
+- Course management: Passed
+- Assignment and test management: Passed
+- Study plans and milestones: Passed
+- Study task management and completion: Passed
+- Calendar and date pickers: Passed
+- Study timer controls: Passed
+- Interactive study kitten reactions: Passed
+- Account management and logout: Passed
+- Data persistence after logging back in: Passed
+
+All tested mobile functionality passed. No application defects were identified during mobile regression testing.
