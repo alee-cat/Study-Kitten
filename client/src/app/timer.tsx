@@ -1,65 +1,111 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useKitten } from '@/context/KittenContext';
+
+const INITIAL_TIME = 25 * 60;
 
 export default function TimerScreen() {
-    const [secondsLeft, setSecondsLeft] = useState(25 * 60);
-    const [isRunning, setIsRunning] = useState(false);
-    const minutes = Math.floor(secondsLeft / 60);
-    const seconds = secondsLeft % 60;
-    const formattedTime = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  const { kitten, reactTo } = useKitten();
+  const [seconds, setSeconds] = useState(INITIAL_TIME);
+  const [running, setRunning] = useState(false);
 
-    useEffect(() => {
-        if (!isRunning || secondsLeft <= 0) {
-          return;
-        }
-      
-        const timer = setInterval(() => {
-          setSecondsLeft((previous) => previous - 1);
-        }, 1000);
-      
-        return () => clearInterval(timer);
-      }, [isRunning, secondsLeft]);
+  useEffect(() => {
+    if (!running || seconds === 0) return;
 
-    return (
-        <SafeAreaView style={styles.container}>
-            <Text style={styles.title}>Study Timer ⏱️</Text>
-            <Text style={styles.subtitle}>
-                Focus with your study kitten!
-            </Text>
+    const timeout = setTimeout(() => {
+      setSeconds(seconds - 1);
 
-            <View style={styles.timerCard}>
-                <Text style={styles.timer}>{formattedTime}</Text>
-                <Text style={styles.focusText}>Focus Time</Text>
-                
-                <Pressable
-                    style={styles.timerButton}
-                    onPress={() => setIsRunning(!isRunning)}
-                    >
-                    <Text style={styles.timerButtonText}>
-                        {isRunning ? 'Pause' : 'Start'}
-                    </Text>
-                </Pressable>
+      if (seconds === 1) {
+        setRunning(false);
+        reactTo('sessionCompleted');
+      }
+    }, 1000);
 
-                <Pressable
-                    style={styles.resetButton}
-                    onPress={() => {
-                        setSecondsLeft(25 * 60);
-                        setIsRunning(false);
-                    }}
-                    >
-                    <Text style={styles.resetButtonText}>Reset</Text>
-                </Pressable>
-            </View>
-        </SafeAreaView>
-    );
+    return () => clearTimeout(timeout);
+  }, [seconds, running, reactTo]);
+
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  const formattedTime = `${String(minutes).padStart(2, '0')}:${String(
+    remainingSeconds
+  ).padStart(2, '0')}`;
+
+  const toggleTimer = () => {
+    if (seconds === 0) return;
+
+    if (running) {
+      setRunning(false);
+      reactTo('timerPaused');
+    } else {
+      setRunning(true);
+      reactTo('timerStarted');
+    }
+  };
+
+  const resetTimer = () => {
+    setRunning(false);
+    setSeconds(INITIAL_TIME);
+    reactTo('idle');
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.content}>
+        <Text style={styles.title}>Study Kitten 🐱</Text>
+
+        <Text style={styles.subtitle}>
+          Focus with your study kitten!
+        </Text>
+
+        <View style={styles.timerCard}>
+          <Text style={styles.timerLabel}>Focus Time</Text>
+
+          <Text style={styles.timer}>
+            {formattedTime}
+          </Text>
+
+          <View style={styles.buttonRow}>
+            <Pressable
+              style={styles.primaryButton}
+              onPress={toggleTimer}
+            >
+              <Text style={styles.primaryButtonText}>
+                {running ? 'Pause' : 'Start'}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.secondaryButton}
+              onPress={resetTimer}
+            >
+              <Text style={styles.secondaryButtonText}>
+                Reset
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.kittenSection}>
+          <Text style={styles.kitten}>{kitten.emoji}</Text>
+          <Text>{kitten.message}</Text>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
     backgroundColor: '#FFF7FC',
+    padding: 24,
+  },
+
+  content: {
+    flex: 1,
+    alignItems: 'center',
   },
 
   title: {
@@ -71,49 +117,70 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     marginTop: 5,
+    marginBottom: 30,
+    color: '#555',
   },
 
   timerCard: {
+    width: '100%',
     backgroundColor: 'white',
-    padding: 30,
     borderRadius: 20,
+    padding: 30,
     alignItems: 'center',
-    marginTop: 50,
+  },
+
+  timerLabel: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#8C5A7A',
+    marginBottom: 15,
   },
 
   timer: {
-    fontSize: 56,
+    fontSize: 58,
     fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 25,
   },
 
-  focusText: {
-    fontSize: 16,
-    marginTop: 8,
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
 
-  timerButton: {
-    marginTop: 20,
+  primaryButton: {
     backgroundColor: '#F2D7E9',
     paddingVertical: 12,
-    paddingHorizontal: 30,
+    paddingHorizontal: 28,
     borderRadius: 12,
-  },
-  
-  timerButtonText: {
-    fontSize: 16,
-    fontWeight: 'bold',
   },
 
-  resetButton: {
-    marginTop: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 30,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  
-  resetButtonText: {
+  primaryButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
+    color: '#333',
+  },
+
+  secondaryButton: {
+    backgroundColor: '#E5E5E5',
+    paddingVertical: 12,
+    paddingHorizontal: 28,
+    borderRadius: 12,
+  },
+
+  secondaryButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#555',
+  },
+
+  kittenSection: {
+    alignItems: 'center',
+    marginTop: 25,
+  },
+
+  kitten: {
+    fontSize: 80,
+    marginBottom: 10,
   },
 });

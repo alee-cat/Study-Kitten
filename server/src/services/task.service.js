@@ -1,7 +1,6 @@
-//server/src/services/studyTask.service.js
 import { ObjectId } from "mongodb";
 import { TaskRepository } from "../repositories/task.repository.js";
-import { CourseRepository } from "../repositories/course.repository.js";
+import { MilestoneRepository } from "../repositories/milestone.repository.js";
 import { assertNonEmpty } from "../utils/validation.js";
 
 function fail(message, code) {
@@ -14,33 +13,43 @@ function assertValidId(id) {
     if (!ObjectId.isValid(id)) throw fail("Invalid id", "INVALID_ID");
 }
 
-// courseId is optional: undefined or null means "no course"
-async function assertCourseOwned(courseId, userId) {
-    if (courseId == null) return;
-    if (!ObjectId.isValid(courseId) || !(await CourseRepository.findOwned(courseId, userId))) {
-        throw fail("Invalid courseId", "INVALID_COURSE");
+async function assertMilestoneOwned(milestoneId, userId) {
+    if (milestoneId == null) {
+        throw fail("Milestone is required", "MISSING_MILESTONE");
+    }
+
+    if (
+        !ObjectId.isValid(milestoneId) ||
+        !(await MilestoneRepository.findOwned(milestoneId, userId))
+    ) {
+        throw fail("Invalid milestoneId", "INVALID_MILESTONE");
     }
 }
 
 export const TaskService = {
-    async create({ userId, title, courseId, description }) {
+    async create({ userId, milestoneId, title, description }) {
         assertNonEmpty(title, "title", "MISSING_TITLE");
-        await assertCourseOwned(courseId, userId);
+        await assertMilestoneOwned(milestoneId, userId);
 
         return TaskRepository.create({
             userId,
+            milestoneId,
             title: title.trim(),
-            courseId,
             description: description?.trim(),
         });
     },
 
     listByUser(userId, filters = {}) {
-        const { courseId } = filters;
-        if (courseId !== undefined && !ObjectId.isValid(courseId)) {
-            throw fail("Invalid courseId", "INVALID_COURSE");
+        const { milestoneId } = filters;
+
+        if (
+            milestoneId !== undefined &&
+            !ObjectId.isValid(milestoneId)
+        ) {
+            throw fail("Invalid milestoneId", "INVALID_MILESTONE");
         }
-        return TaskRepository.listByUser(userId, { courseId });
+
+        return TaskRepository.listByUser(userId, { milestoneId });
     },
 
     async getById(id, userId) {
@@ -50,12 +59,17 @@ export const TaskService = {
 
     async update(id, userId, changes) {
         assertValidId(id);
+
         const next = { ...changes };
+
         if (next.title !== undefined) {
             assertNonEmpty(next.title, "title", "MISSING_TITLE");
             next.title = next.title.trim();
         }
-        if (next.courseId !== undefined) await assertCourseOwned(next.courseId, userId);
+
+        if (next.milestoneId !== undefined) {
+            await assertMilestoneOwned(next.milestoneId, userId);
+        }
 
         return TaskRepository.update(id, userId, next);
     },

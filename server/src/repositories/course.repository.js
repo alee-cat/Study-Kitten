@@ -1,7 +1,5 @@
-//server/src/repositories/course.repository.js
-
 import { ObjectId } from 'mongodb';
-import { courses, assignments } from "../../mongodb/collection.js";
+import { courses, tasks, assignments, studyPlans } from "../../mongodb/collection.js";
 
 export const CourseRepository = {
     async create({ userId, title, professor }) {
@@ -36,11 +34,48 @@ export const CourseRepository = {
 
     async delete(id, userId) {
         const courseId = new ObjectId(id);
-        const result = await courses().deleteOne({ _id: courseId, userId });
-        if (result.deletedCount !== 1) return false;
 
-        // remove the course's assignments so none are left pointing at a missing course
-        await assignments().deleteMany({ courseId, userId });
-        return true;
+        const course = await courses().findOne({
+            _id: courseId,
+            userId,
+        });
+
+        if (!course) return false;
+
+        const courseAssignments = await assignments()
+            .find({
+                courseId,
+                userId,
+            })
+            .project({ _id: 1 })
+            .toArray();
+
+        const assignmentIds = courseAssignments.map(
+            (assignment) => assignment._id
+        );
+
+        if (assignmentIds.length > 0) {
+            await studyPlans().deleteMany({
+                assignmentId: { $in: assignmentIds },
+                userId,
+            });
+
+            await assignments().deleteMany({
+                _id: { $in: assignmentIds },
+                userId,
+            });
+        }
+
+        await tasks().deleteMany({
+            courseId,
+            userId,
+        });
+
+        const result = await courses().deleteOne({
+            _id: courseId,
+            userId,
+        });
+
+        return result.deletedCount === 1;
     },
 };
