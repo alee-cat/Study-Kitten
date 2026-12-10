@@ -20,13 +20,14 @@
 - User registration and welcome screens.
 - Interactive study companion reactions.
 - Docker containerization and Docker Compose configuration.
-- Automated staging and production deployment workflows.
+- Automated staging and manually initiated production deployment workflows.
 - GitHub Container Registry image publishing.
 - Automated uptime checks.
 - Maintenance plan and risk register.
 - Local setup instructions and environment configuration examples.
 - Frontend automated testing using Jest and React Native Testing Library.
 - 46 frontend tests across 8 test suites.
+- Branch protection and required CI checks.
 
 #### Improved
 
@@ -38,6 +39,7 @@
 - CI verification through frontend automated testing, linting, TypeScript verification, and production builds.
 - Dependency security and vulnerability management.
 - Project documentation.
+- Mobile regression testing and security verification.
 
 #### Fixed
 
@@ -49,6 +51,7 @@
 - TypeScript configuration for frontend automated testing.
 - Study task completion test selector.
 - Integration and configuration conflicts.
+- Missing JWT secret protection in staging and production.
 
 #### Changed
 
