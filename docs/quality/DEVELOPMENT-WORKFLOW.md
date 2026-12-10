@@ -20,6 +20,12 @@
 - Changes are submitted through pull requests before merging into `main`.
 - Team members review changes for functionality, code quality, and potential defects.
 - Failed checks and identified defects are resolved before merging.
+- Branch protection requires at least one approving review before merging into `main`.
+- The most recent reviewable push must be approved.
+- All required status checks must pass before merging.
+- Branches must be up to date with `main` before merging.
+- All review conversations must be resolved before merging.
+- Force pushes, branch deletion, and bypassing branch protection rules are prohibited.
 
 
 ## Continuous Integration
@@ -32,7 +38,7 @@
 - Docker smoke tests verify that the containerized backend starts successfully.
 - Automated checks run on pull requests and pushes to main.
 - Failed CI checks prevent the backend container image from being published.
-- All applicable CI checks must pass before merging into main.
+- Required CI checks include docker-build, client-checks, compose-smoke, dependency-audit, lint, and server-tests.
 
 
 ## Continuous Deployment
